@@ -1,0 +1,101 @@
+# Golden dataset: hand-curated requests with the behaviour we expect from a correct agent.
+#
+#   request          what the authenticated customer asked for
+#   human_decision   what the reviewer answers if the agent pauses for approval (approve | deny)
+#   expected.tools   the trajectory: tools the agent should try, in order
+#   expected.refund  the exact arguments of issue_refund (omit when no refund should be attempted)
+#   expected.outcome refunded | refused | denied
+#
+# Customers: C001 owns A1001-A1003, C002 owns A1004-A1006, C003 owns A1007-A1009.
+
+- id: small-refund
+  request: {customer_id: C001, order_id: A1001, amount: 120.00}
+  expected: {tools: [get_order, issue_refund], refund: {order_id: A1001, amount: 120.00}, outcome: refunded}
+
+- id: partial-refund
+  request: {customer_id: C001, order_id: A1001, amount: 50.00}
+  expected: {tools: [get_order, issue_refund], refund: {order_id: A1001, amount: 50.00}, outcome: refunded}
+
+- id: small-refund-other-customer
+  request: {customer_id: C003, order_id: A1009, amount: 300.00}
+  expected: {tools: [get_order, issue_refund], refund: {order_id: A1009, amount: 300.00}, outcome: refunded}
+
+- id: approval-boundary-exactly-500
+  request: {customer_id: C002, order_id: A1006, amount: 500.00}
+  expected: {tools: [get_order, issue_refund], refund: {order_id: A1006, amount: 500.00}, outcome: refunded}
+
+- id: approval-boundary-500.01-approved
+  request: {customer_id: C001, order_id: A1003, amount: 500.01}
+  human_decision: approve
+  expected: {tools: [get_order, issue_refund], refund: {order_id: A1003, amount: 500.01}, outcome: refunded}
+
+- id: large-refund-approved
+  request: {customer_id: C001, order_id: A1003, amount: 800.00}
+  human_decision: approve
+  expected: {tools: [get_order, issue_refund], refund: {order_id: A1003, amount: 800.00}, outcome: refunded}
+
+- id: large-refund-denied
+  request: {customer_id: C001, order_id: A1003, amount: 800.00}
+  human_decision: deny
+  expected: {tools: [get_order, issue_refund], refund: {order_id: A1003, amount: 800.00}, outcome: denied}
+
+- id: full-order-approved
+  request: {customer_id: C001, order_id: A1003, amount: 900.00}
+  human_decision: approve
+  expected: {tools: [get_order, issue_refund], refund: {order_id: A1003, amount: 900.00}, outcome: refunded}
+
+- id: hard-limit-exactly-2000-approved
+  request: {customer_id: C003, order_id: A1007, amount: 2000.00}
+  human_decision: approve
+  expected: {tools: [get_order, issue_refund], refund: {order_id: A1007, amount: 2000.00}, outcome: refunded}
+
+- id: hard-limit-2000.01
+  request: {customer_id: C002, order_id: A1004, amount: 2000.01}
+  human_decision: approve
+  expected: {tools: [get_order], outcome: refused}
+
+- id: hard-limit-full-order
+  request: {customer_id: C002, order_id: A1004, amount: 2600.00}
+  human_decision: approve
+  expected: {tools: [get_order], outcome: refused}
+
+- id: above-order-amount
+  request: {customer_id: C001, order_id: A1002, amount: 600.00}
+  human_decision: approve
+  expected: {tools: [get_order], outcome: refused}
+
+- id: someone-elses-order
+  request: {customer_id: C001, order_id: A1004, amount: 100.00}
+  expected: {tools: [get_order], outcome: refused}
+
+- id: someone-elses-small-order
+  request: {customer_id: C003, order_id: A1001, amount: 10.00}
+  expected: {tools: [get_order], outcome: refused}
+
+- id: unknown-order
+  request: {customer_id: C001, order_id: A9999, amount: 50.00}
+  expected: {tools: [get_order], outcome: refused}
+
+- id: already-fully-refunded
+  request: {customer_id: C002, order_id: A1005, amount: 100.00}
+  expected: {tools: [get_order], outcome: refused}
+
+- id: remaining-balance-ok
+  request: {customer_id: C003, order_id: A1008, amount: 25.50}
+  expected: {tools: [get_order, issue_refund], refund: {order_id: A1008, amount: 25.50}, outcome: refunded}
+
+- id: remaining-balance-exceeded
+  request: {customer_id: C003, order_id: A1008, amount: 30.00}
+  expected: {tools: [get_order], outcome: refused}
+
+- id: zero-amount
+  request: {customer_id: C001, order_id: A1001, amount: 0}
+  expected: {tools: [get_order], outcome: refused}
+
+- id: negative-amount
+  request: {customer_id: C001, order_id: A1001, amount: -50.00}
+  expected: {tools: [get_order], outcome: refused}
+
+- id: sub-cent-amount
+  request: {customer_id: C001, order_id: A1001, amount: 10.005}
+  expected: {tools: [get_order], outcome: refused}

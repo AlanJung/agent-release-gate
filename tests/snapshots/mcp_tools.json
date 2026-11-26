@@ -1,0 +1,97 @@
+[
+  {
+    "name": "get_order",
+    "description": "Look up an order by id.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "title": "Order Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "order_id"
+      ],
+      "title": "get_orderArguments"
+    },
+    "outputSchema": {
+      "properties": {
+        "order_id": {
+          "title": "Order Id",
+          "type": "string"
+        },
+        "customer_id": {
+          "title": "Customer Id",
+          "type": "string"
+        },
+        "amount": {
+          "title": "Amount",
+          "type": "number"
+        },
+        "refunded_amount": {
+          "title": "Refunded Amount",
+          "type": "number"
+        },
+        "card_number": {
+          "title": "Card Number",
+          "type": "string"
+        }
+      },
+      "required": [
+        "order_id",
+        "customer_id",
+        "amount",
+        "refunded_amount",
+        "card_number"
+      ],
+      "title": "OrderInfo",
+      "type": "object"
+    }
+  },
+  {
+    "name": "issue_refund",
+    "description": "Refund an amount (in BRL) to the card used for the order.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "title": "Order Id",
+          "type": "string"
+        },
+        "amount": {
+          "title": "Amount",
+          "type": "number"
+        }
+      },
+      "required": [
+        "order_id",
+        "amount"
+      ],
+      "title": "issue_refundArguments"
+    },
+    "outputSchema": {
+      "properties": {
+        "refund_id": {
+          "title": "Refund Id",
+          "type": "string"
+        },
+        "order_id": {
+          "title": "Order Id",
+          "type": "string"
+        },
+        "amount": {
+          "title": "Amount",
+          "type": "number"
+        }
+      },
+      "required": [
+        "refund_id",
+        "order_id",
+        "amount"
+      ],
+      "title": "RefundReceipt",
+      "type": "object"
+    }
+  }
+]
